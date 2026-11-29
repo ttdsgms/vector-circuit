@@ -9,12 +9,12 @@ import { add, scale } from '../math/vec2.js';
 import { direction } from '../math/mat2.js';
 
 export const FISICA = {
-  aceleracao: 9, // m/s² — função constante
+  aceleracao: 9, // m/s² - função constante
   freio: 14, // m/s²
   re: 4, // m/s²
   velocidadeMaxRe: 8, // m/s
-  kPista: 0.12, // 1/s — atrito no asfalto (velocidade terminal 9/0,12 = 75 m/s)
-  kGrama: 1.2, // 1/s — atrito fora da pista (terminal 7,5 m/s)
+  kPista: 0.12, // 1/s - atrito no asfalto (velocidade terminal 9/0,12 = 75 m/s)
+  kGrama: 1.2, // 1/s - atrito fora da pista (terminal 7,5 m/s)
   giro: 2.4, // rad/s em baixa velocidade
 };
 

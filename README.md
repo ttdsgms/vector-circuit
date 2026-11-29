@@ -6,9 +6,9 @@ Projeto final de **Algoritmos e Estruturas de Dados I (AV2)** e **Cálculo Difer
 
 **Integrante:** Tiago (_completar nome completo e matrícula_), trabalho individual.
 
-| Menu | Corrida | Laboratório |
+| Menu | Interlagos (dados reais) | Laboratório |
 |---|---|---|
-| ![Menu](docs/capturas/menu.jpg) | ![Corrida](docs/capturas/corrida.jpg) | ![Laboratório](docs/capturas/laboratorio.jpg) |
+| ![Menu](docs/capturas/menu.jpg) | ![Interlagos](docs/capturas/interlagos.jpg) | ![Laboratório](docs/capturas/laboratorio.jpg) |
 
 ## Problema e objetivos
 
@@ -44,6 +44,8 @@ npm run exemplos
 
 O comando acima imprime no terminal os exemplos de entrada e saída dos quatro módulos.
 
+Roteiro da apresentação de AED: [docs/roteiro-apresentacao-aed.md](docs/roteiro-apresentacao-aed.md).
+
 ### Controles
 
 | Tecla | Ação |
@@ -64,7 +66,7 @@ src/            núcleo sem dependência de navegador (roda igual no Node, na We
   physics/      car.js (modelo dv/dt = a − k·v com solução exata)
   game/         track.js (pista), race.js (estados, voltas, telemetria), ranking.js
 web/            adaptador da plataforma Web: Canvas 2D, teclado, telas, laboratório
-  tracks/       pistas em JSON (metros)
+  tracks/       pistas em JSON (metros): Interlagos (dados reais) e Circuito de Treino (sintético)
 tests/          testes automatizados (node:test)
 scripts/        servidor estático e exemplos de terminal
 docs/ia/        registro do uso de IA (prompts, resultados, validação)
@@ -172,7 +174,7 @@ Casos especiais são tratados com mensagem de erro: `x*exp(x)` exige integraçã
 - **Dentro ou fora da pista:** projeção do carro sobre cada segmento da linha central, t = (AP·AB)/(AB·AB), e comparação da distância com a meia-largura.
 - **Checkpoints e voltas:** a linha do checkpoint é a tangente girada 90°. O cruzamento é detectado pela interseção do segmento do movimento com essa linha, resolvendo P₁ + t·r = Q₁ + u·s com produto vetorial 2D.
 
-O estudo de Álgebra Linear com dados reais está num repositório separado: `algebra-linear-vector-circuit`.
+**Pista de Interlagos:** `web/tracks/interlagos.json` é gerada pelo repositório de Álgebra Linear (`algebra-linear-vector-circuit`, comando `python codigo/executar.py`) a partir de dados reais do OpenStreetMap: projeção linear para metros, alinhamento pelos autovetores da covariância e transformação afim em coordenadas homogêneas. O perímetro reconstruído é 4.308,2 m, contra 4.309 m oficiais.
 
 ## Testes e validação
 
