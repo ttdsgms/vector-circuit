@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VECTOR CIRCUIT — Laboratório matemático</title>
+  <link rel="stylesheet" href="lab.css">
+</head>
+<body>
+  <header>
+    <h1>Laboratório matemático</h1>
+    <p>Os cálculos usados pelo jogo, com entrada livre. <a href="index.html">← voltar ao jogo</a></p>
+    <nav>
+      <a href="#funcoes">1. Funções</a>
+      <a href="#limites">2. Limites</a>
+      <a href="#derivadas">3. Derivadas</a>
+      <a href="#integrais">4. Integrais</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="funcoes">
+      <h2>1. Funções</h2>
+      <form id="form-funcao" class="linha">
+        <label>Tipo <select id="tipo-funcao"></select></label>
+        <span id="params-funcao" class="linha"></span>
+        <label>Intervalo [a, b] <input id="fa" type="number" value="0" step="any"> <input id="fb" type="number" value="4" step="any"></label>
+      </form>
+      <div class="duas">
+        <div>
+          <p class="formula" id="formula-funcao"></p>
+          <dl id="info-funcao"></dl>
+          <table id="tabela-funcao"><thead><tr><th>t (entrada)</th><th>f(t) (saída)</th></tr></thead><tbody></tbody></table>
+        </div>
+        <canvas id="grafico-funcao" width="520" height="320" aria-label="Gráfico da função"></canvas>
+      </div>
+      <p class="erro" id="erro-funcao" role="alert"></p>
+    </section>
+
+    <section id="limites">
+      <h2>2. Limites</h2>
+      <form id="form-limite" class="linha">
+        <label>Caso <select id="caso-limite"></select></label>
+        <label>ou f(x) = <input id="expr-limite" placeholder="ex.: sen(x)/x" size="18"></label>
+        <label>x → <input id="ponto-limite" placeholder="0, 2, inf, -inf" size="8"></label>
+        <button type="submit">Calcular</button>
+      </form>
+      <p class="formula" id="titulo-limite"></p>
+      <div class="duas">
+        <table id="tabela-limite"><thead><tr><th>x (esquerda)</th><th>f(x)</th><th>x (direita)</th><th>f(x)</th></tr></thead><tbody></tbody></table>
+        <dl id="info-limite"></dl>
+      </div>
+      <p class="erro" id="erro-limite" role="alert"></p>
+    </section>
+
+    <section id="derivadas">
+      <h2>3. Derivadas</h2>
+      <form id="form-derivada" class="linha">
+        <label>f(x) = <input id="expr-derivada" value="t*exp(-0.12t)" size="24"></label>
+        <label>verificar em x₀ = <input id="x0-derivada" type="number" value="1" step="any"></label>
+        <button type="submit">Derivar</button>
+      </form>
+      <p class="exemplos">Exemplos: <button data-d="5">5</button><button data-d="x^3">x^3</button><button data-d="t^2 + 3t">t^2 + 3t</button><button data-d="t*exp(-t)">t·e^(−t)</button><button data-d="t/(1 + t)">t/(1+t)</button><button data-d="sen(2t)">sen(2t)</button><button data-d="ln(x^2 + 1)">ln(x²+1)</button></p>
+      <dl id="info-derivada"></dl>
+      <p class="erro" id="erro-derivada" role="alert"></p>
+    </section>
+
+    <section id="integrais">
+      <h2>4. Integrais</h2>
+      <form id="form-integral" class="linha">
+        <label>f(x) = <input id="expr-integral" value="5 + 3t" size="24"></label>
+        <label>de a = <input id="ia" type="number" value="0" step="any"></label>
+        <label>até b = <input id="ib" type="number" value="8" step="any"></label>
+        <button type="submit">Integrar</button>
+      </form>
+      <p class="exemplos">Exemplos: <button data-i="3">3</button><button data-i="x^2">x^2</button><button data-i="t + 2">t + 2</button><button data-i="exp(x)">e^x</button><button data-i="sen(x)">sen x</button><button data-i="75*exp(-0.12t)">75e^(−0,12t)</button><button data-i="cos(3x + 1)">cos(3x+1)</button><button data-i="1/x">1/x</button></p>
+      <div class="duas">
+        <dl id="info-integral"></dl>
+        <canvas id="grafico-integral" width="520" height="280" aria-label="Área sob a curva"></canvas>
+      </div>
+      <p class="erro" id="erro-integral" role="alert"></p>
+    </section>
+  </main>
+  <script type="module" src="lab.js"></script>
+</body>
+</html>

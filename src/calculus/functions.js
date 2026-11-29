@@ -1,5 +1,5 @@
 // Aula 1 — Tipos de funções usados no jogo: fórmula, domínio, imagem, tabela.
-import { parse, evaluate, formatNumber as fmt } from './expr.js';
+import { parse, evaluate, toString, formatNumber as fmt } from './expr.js';
 
 const REAIS = { texto: 'ℝ (todos os reais)', contem: () => true };
 
@@ -96,7 +96,7 @@ export function criarFuncao(tipo, params = {}) {
     tipo,
     nome: def.nome,
     params: p,
-    formula: `f(t) = ${formula}`,
+    formula: `f(t) = ${toString(expr)}`, // texto já simplificado (ex.: sem "+ 0")
     expr,
     dominio,
     imagem: def.imagem(p),

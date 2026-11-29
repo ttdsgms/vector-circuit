@@ -1,0 +1,29 @@
+:root { --fundo: #10141a; --painel: #181d25; --texto: #e8eaed; --suave: #9aa3ad; --destaque: #f5c518; --erro: #ff6b61; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.5 system-ui, sans-serif; }
+header, main { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 28px; }
+h1 { margin: 0; color: var(--destaque); font-family: Consolas, "Courier New", monospace; }
+h2 { margin-top: 0; color: var(--destaque); }
+a { color: var(--destaque); }
+nav { display: flex; gap: 18px; flex-wrap: wrap; margin: 12px 0 8px; }
+section { background: var(--painel); border-radius: 8px; padding: 20px 24px; margin: 20px 0; }
+.linha { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin-top: 12px; }
+@media (max-width: 860px) { .duas { grid-template-columns: 1fr; } }
+input, select, button { font: inherit; background: #0e1217; color: var(--texto); border: 1px solid #3a424d; border-radius: 4px; padding: 4px 8px; }
+input[type=number] { width: 84px; }
+button { cursor: pointer; }
+button:hover, button:focus-visible { border-color: var(--destaque); }
+:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
+.exemplos button { margin: 0 6px 6px 0; font-size: 14px; }
+.formula { font-family: Consolas, "Courier New", monospace; font-size: 18px; color: var(--destaque); }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+dt { color: var(--suave); }
+dd { margin: 0; font-family: Consolas, "Courier New", monospace; }
+table { border-collapse: collapse; font-family: Consolas, "Courier New", monospace; font-size: 14px; }
+th, td { padding: 3px 10px; border-bottom: 1px solid #2a313b; text-align: right; }
+th { color: var(--suave); font-weight: normal; }
+canvas { width: 100%; max-width: 520px; background: #0e1217; border-radius: 6px; }
+.erro { color: var(--erro); min-height: 1.5em; margin: 8px 0 0; }
+.ok { color: #7bd88f; }
