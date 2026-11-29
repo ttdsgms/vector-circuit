@@ -234,7 +234,7 @@ export function toString(node) {
     case 'sub': return `${toString(node.a)} - ${wrap(node.b, 2)}`;
     case 'mul': {
       const a = wrap(node.a, 2);
-      const b = wrap(node.b, 3);
+      const b = wrap(node.b, 4); // evita "t*-exp(t)"
       const juntar = node.a.type === 'num' && !node.a.label && node.a.value >= 0 &&
         ['var', 'fn', 'pow'].includes(node.b.type);
       return juntar ? `${a}${b}` : `${a}*${b}`;
