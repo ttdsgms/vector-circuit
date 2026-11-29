@@ -1,4 +1,3 @@
-// Servidor estático mínimo (sem dependências). Módulos ES e fetch() não funcionam via file://.
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';

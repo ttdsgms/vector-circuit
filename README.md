@@ -4,7 +4,7 @@ Jogo de corrida 2D com visão de cima, contra o relógio, com um **motor matemá
 
 Projeto final de **Algoritmos e Estruturas de Dados I (AV2)** e **Cálculo Diferencial e Integral (AP2)**. Engenharia de Software, UniCatólica RN, 2026.2.
 
-**Integrante:** Tiago (_completar nome completo e matrícula_), trabalho individual.
+**Integrante:** Tiago França Lima, trabalho individual.
 
 | Menu | Interlagos (dados reais) | Laboratório |
 |---|---|---|
