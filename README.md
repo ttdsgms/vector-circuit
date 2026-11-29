@@ -174,7 +174,7 @@ Casos especiais são tratados com mensagem de erro: `x*exp(x)` exige integraçã
 - **Dentro ou fora da pista:** projeção do carro sobre cada segmento da linha central, t = (AP·AB)/(AB·AB), e comparação da distância com a meia-largura.
 - **Checkpoints e voltas:** a linha do checkpoint é a tangente girada 90°. O cruzamento é detectado pela interseção do segmento do movimento com essa linha, resolvendo P₁ + t·r = Q₁ + u·s com produto vetorial 2D.
 
-**Pista de Interlagos:** `web/tracks/interlagos.json` é gerada pelo repositório de Álgebra Linear (`algebra-linear-vector-circuit`, comando `python codigo/executar.py`) a partir de dados reais do OpenStreetMap: projeção linear para metros, alinhamento pelos autovetores da covariância e transformação afim em coordenadas homogêneas. O perímetro reconstruído é 4.308,2 m, contra 4.309 m oficiais.
+**Pista de Interlagos:** `web/tracks/interlagos.json` é gerada pelo repositório de Álgebra Linear (`algebra-linear-vector-circuit`, comando `python codigo/executar.py`) a partir de dados reais do OpenStreetMap: projeção linear para metros, alinhamento pelos autovetores da covariância e transformação afim em coordenadas homogêneas. O perímetro reconstruído é 4.300,5 m, contra 4.309 m oficiais (−0,20%).
 
 ## Testes e validação
 
