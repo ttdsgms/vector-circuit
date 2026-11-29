@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parse, evaluate, toString, ErroExpressao } from '../src/calculus/expr.js';
-import { derivar, REGRAS_DERIVADA } from '../src/calculus/derivative.js';
-import { integrar, REGRAS_INTEGRAL } from '../src/calculus/integral.js';
-import { criarFuncao, tabela, imagemNoIntervalo, TIPOS_FUNCAO } from '../src/calculus/functions.js';
-import { limite, continuidade, CASOS_LIMITE } from '../src/calculus/limits.js';
+import { parse, evaluate, toString, ErroExpressao } from '../src/engine/calculus/expr.js';
+import { derivar, REGRAS_DERIVADA } from '../src/engine/calculus/derivative.js';
+import { integrar, REGRAS_INTEGRAL } from '../src/engine/calculus/integral.js';
+import { criarFuncao, tabela, imagemNoIntervalo, TIPOS_FUNCAO } from '../src/engine/calculus/functions.js';
+import { limite, continuidade, CASOS_LIMITE } from '../src/engine/calculus/limits.js';
 
 const perto = (a, b, tol = 1e-6) => assert.ok(Math.abs(a - b) < tol, `${a} ≉ ${b}`);
 

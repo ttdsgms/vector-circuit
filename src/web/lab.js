@@ -1,9 +1,9 @@
 // Laboratório matemático: interface para os quatro módulos de Cálculo.
-import { TIPOS_FUNCAO, criarFuncao, tabela, imagemNoIntervalo } from '../src/calculus/functions.js';
-import { limite, continuidade, CASOS_LIMITE } from '../src/calculus/limits.js';
-import { derivar } from '../src/calculus/derivative.js';
-import { integrar } from '../src/calculus/integral.js';
-import { parse, evaluate, formatNumber } from '../src/calculus/expr.js';
+import { TIPOS_FUNCAO, criarFuncao, tabela, imagemNoIntervalo } from '../engine/calculus/functions.js';
+import { limite, continuidade, CASOS_LIMITE } from '../engine/calculus/limits.js';
+import { derivar } from '../engine/calculus/derivative.js';
+import { integrar } from '../engine/calculus/integral.js';
+import { parse, evaluate, formatNumber } from '../engine/calculus/expr.js';
 
 const $ = (id) => document.getElementById(id);
 const fmt = (v) => (v === null || v === undefined || Number.isNaN(v) ? 'indefinido' : v === Infinity ? '+∞' : v === -Infinity ? '−∞' : formatNumber(v));

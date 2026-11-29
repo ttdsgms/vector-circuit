@@ -1,8 +1,8 @@
 // Exemplos executáveis dos quatro módulos de Cálculo (npm run exemplos).
-import { criarFuncao, tabela, TIPOS_FUNCAO } from '../src/calculus/functions.js';
-import { limite, CASOS_LIMITE } from '../src/calculus/limits.js';
-import { derivar } from '../src/calculus/derivative.js';
-import { integrar } from '../src/calculus/integral.js';
+import { criarFuncao, tabela, TIPOS_FUNCAO } from '../src/engine/calculus/functions.js';
+import { limite, CASOS_LIMITE } from '../src/engine/calculus/limits.js';
+import { derivar } from '../src/engine/calculus/derivative.js';
+import { integrar } from '../src/engine/calculus/integral.js';
 
 const fmt = (v) => (v === Infinity ? '+∞' : v === -Infinity ? '−∞' : v);
 

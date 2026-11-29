@@ -1,11 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dot, cross, projectOnSegment, segmentIntersection } from '../src/math/vec2.js';
-import { rotation, multiplyVector, determinant, direction } from '../src/math/mat2.js';
-import { passoExato, criarCarro, atualizarCarro, FISICA } from '../src/physics/car.js';
-import { criarPista, naPista } from '../src/game/track.js';
-import { criarCorrida, atualizarCorrida, ESTADOS, distanciaPorIntegral } from '../src/game/race.js';
-import { ordenarPorInsercao, adicionarTempo, formatarTempo } from '../src/game/ranking.js';
+import { dot, cross, projectOnSegment, segmentIntersection } from '../src/engine/math/vec2.js';
+import { rotation, multiplyVector, determinant, direction } from '../src/engine/math/mat2.js';
+import { passoExato, criarCarro, atualizarCarro, FISICA } from '../src/engine/physics/car.js';
+import { criarPista, naPista } from '../src/engine/game/track.js';
+import { criarCorrida, atualizarCorrida, ESTADOS, distanciaPorIntegral } from '../src/engine/game/race.js';
+import { ordenarPorInsercao, adicionarTempo, formatarTempo } from '../src/engine/game/ranking.js';
 
 const perto = (a, b, tol = 1e-9) => assert.ok(Math.abs(a - b) < tol, `${a} ≉ ${b}`);
 

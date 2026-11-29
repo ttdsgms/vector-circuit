@@ -1,7 +1,7 @@
 // Desenho em Canvas 2D (adaptador da plataforma Web). O núcleo em src/ não conhece o Canvas.
-import { rotation, multiplyVector } from '../src/math/mat2.js';
-import { add } from '../src/math/vec2.js';
-import { formatarTempo } from '../src/game/ranking.js';
+import { rotation, multiplyVector } from '../engine/math/mat2.js';
+import { add } from '../engine/math/vec2.js';
+import { formatarTempo } from '../engine/game/ranking.js';
 
 const COR = {
   grama: '#2e5e2e',

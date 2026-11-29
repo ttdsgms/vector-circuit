@@ -1,8 +1,8 @@
 // Jogo Web: entrada (teclado), laço principal com passo fixo e telas.
-import { criarPista } from '../src/game/track.js';
-import { criarCorrida, atualizarCorrida, alternarPausa, resumo, ESTADOS } from '../src/game/race.js';
-import { adicionarTempo } from '../src/game/ranking.js';
-import { criarFuncao } from '../src/calculus/functions.js';
+import { criarPista } from '../engine/game/track.js';
+import { criarCorrida, atualizarCorrida, alternarPausa, resumo, ESTADOS } from '../engine/game/race.js';
+import { adicionarTempo } from '../engine/game/ranking.js';
+import { criarFuncao } from '../engine/calculus/functions.js';
 import { desenharMundo, desenharMinimapa, desenharHUD, desenharMenu, desenharResultado } from './render.js';
 
 const DT = 1 / 60; // passo fixo da física (igual na Web e no PS2)
@@ -56,13 +56,13 @@ let rankings = lerRankings();
 
 async function carregarLista() {
   try {
-    const lista = await (await fetch('tracks/index.json')).json();
+    const lista = await (await fetch('web/tracks/index.json')).json();
     pistas = await Promise.all(lista.map(async (p) => {
-      const dados = await (await fetch(`tracks/${p.arquivo}`)).json();
+      const dados = await (await fetch(`web/tracks/${p.arquivo}`)).json();
       return { ...p, dados, comprimento: criarPista(dados).comprimento };
     }));
   } catch (erro) {
-    mensagem = `Erro ao carregar pistas: ${erro.message}. Rode "npm start" e abra http://localhost:8080/web/`;
+    mensagem = `Erro ao carregar pistas: ${erro.message}. Rode "npm start" e abra http://localhost:8080/`;
   }
 }
 
