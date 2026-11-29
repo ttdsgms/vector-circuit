@@ -72,7 +72,7 @@ src/                 o site inteiro (é a raiz servida por npm start)
     tracks/          pistas em JSON (metros): Interlagos (dados reais) e Circuito de Treino (sintético)
 tests/          testes automatizados (node:test)
 scripts/        servidor estático e exemplos de terminal
-docs/ia/        registro do uso de IA (prompts, resultados, validação)
+docs/ia/        registro do uso de IA
 ```
 
 O motor (`src/engine/`) não usa `window`, `document` nem Canvas. Assim, a versão de PlayStation 2 (AthenaEnv, planejada para depois) só precisa de um novo adaptador de desenho e controles. A física usa **passo fixo** de 1/60 s, para o jogo se comportar igual em qualquer máquina.
@@ -194,7 +194,7 @@ Casos especiais são tratados com mensagem de erro: `x*exp(x)` exige integraçã
 
 ## Uso de inteligência artificial
 
-O desenvolvimento foi **agêntico**, com o Claude Code (modelo Claude Opus 5.5), o que o enunciado de CDI permite ("Aceitam-se quaisquer linguagens, plataformas e ferramentas de IA"). O registro completo está em [docs/ia/registro-prompts.md](docs/ia/registro-prompts.md): ferramenta, objetivo, texto integral de cada prompt, resultado, ajustes e validação humana.
+O desenvolvimento foi **agêntico**, com o Claude Code (modelo Claude Opus 5.5), o que o enunciado de CDI permite ("Aceitam-se quaisquer linguagens, plataformas e ferramentas de IA"). O registro está em [docs/ia/registro-prompts.md](docs/ia/registro-prompts.md): ferramentas, etapas, ajustes e validação.
 
 ## Limitações
 
