@@ -1,0 +1,16 @@
+{
+  "name": "vector-circuit",
+  "version": "1.0.0",
+  "description": "Jogo de corrida 2D com motor matemático próprio (vetores, matrizes, cálculo). Web primeiro; PS2 (AthenaEnv) depois.",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test",
+    "exemplos": "node scripts/exemplos.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}
