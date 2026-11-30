@@ -17,8 +17,11 @@ A ideia do projeto, as decisões e a revisão final foram do aluno. As ferrament
 | Motor matemático | Implementar vetores, matrizes e os quatro módulos de Cálculo | `src/engine/` com testes automatizados |
 | Jogo Web | Construir o jogo jogável e o laboratório de Cálculo | `src/index.html`, `src/lab.html` e `src/web/` |
 | Pista real | Usar o traçado de Interlagos gerado no projeto de Álgebra Linear | `src/web/tracks/interlagos.json` |
-| Documentação | Escrever o README, os exemplos e o roteiro de apresentação | `README.md`, `scripts/exemplos.js`, `docs/` |
+| Documentação | Escrever o README, os exemplos e o roteiro de apresentação | `README.md`, `scripts/exemplos.ts`, `docs/` |
 | Organização | Reorganizar as pastas para deixar o projeto mais claro | Estrutura atual de `src/` |
+| Versão 3D | Trocar o desenho 2D por uma cena 3D com câmera inclinada | `src/web/render3d.ts` (Three.js) |
+| TypeScript | Converter todo o projeto para TypeScript, com tipos em modo estrito | `tsconfig.json`, todos os `.ts` |
+| Identidade visual | Criar um design system próprio (maquete low poly) e muros com colisão | `DESIGN.md`, `src/web/estilo/`, `colidirComMuro` |
 
 ## Ajustes feitos durante o desenvolvimento
 

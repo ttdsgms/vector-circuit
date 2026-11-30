@@ -5,12 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VECTOR CIRCUIT</title>
   <style>
-    html, body { margin: 0; height: 100%; background: #10141a; overflow: hidden; }
-    canvas { display: block; width: 100vw; height: 100vh; }
+    html, body { margin: 0; height: 100%; background: var(--nevoa); overflow: hidden; }
+    canvas { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; }
+    #tela { pointer-events: none; }
   </style>
+  <link rel="stylesheet" href="web/estilo/tokens.css">
+  <script type="importmap">
+    { "imports": { "three": "/vendor/three/build/three.module.js", "three/addons/": "/vendor/three/examples/jsm/" } }
+  </script>
 </head>
 <body>
-  <canvas id="tela" aria-label="Jogo VECTOR CIRCUIT. Setas ou WASD para dirigir, Enter para confirmar, P para pausar, L para o laboratório."></canvas>
+  <!-- cena: mundo 3D (WebGL); tela: HUD, menus e minimapa em 2D, por cima -->
+  <canvas id="cena" aria-hidden="true"></canvas>
+  <canvas id="tela" aria-label="Jogo VECTOR CIRCUIT. Setas ou WASD para dirigir, Esc ou P para pausar. Nos menus: setas escolhem, Enter confirma, Esc volta."></canvas>
   <script type="module" src="web/main.js"></script>
 </body>
 </html>

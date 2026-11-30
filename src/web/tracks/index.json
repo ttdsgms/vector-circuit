@@ -1,4 +1,4 @@
 [
-  { "arquivo": "interlagos.json", "nome": "Interlagos (dados reais)" },
-  { "arquivo": "treino.json", "nome": "Circuito de Treino" }
+  { "arquivo": "interlagos.json", "nome": "Interlagos", "descricao": "dados reais do OpenStreetMap" },
+  { "arquivo": "treino.json", "nome": "Circuito de Treino", "descricao": "pista sintética" }
 ]

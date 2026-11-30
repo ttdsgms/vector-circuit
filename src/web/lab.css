@@ -1,29 +1,62 @@
-:root { --fundo: #10141a; --painel: #181d25; --texto: #e8eaed; --suave: #9aa3ad; --destaque: #f5c518; --erro: #ff6b61; }
+/* Laboratório: a mesma maquete, em modo de trabalho. Tokens em estilo/tokens.css. */
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.5 system-ui, sans-serif; }
-header, main { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-header { padding-top: 28px; }
-h1 { margin: 0; font-size: 2.25rem; color: var(--destaque); font-family: Consolas, "Courier New", monospace; }
-h2 { margin-top: 0; font-size: 1.5rem; color: var(--destaque); }
-a { color: var(--destaque); }
-nav { display: flex; gap: 18px; flex-wrap: wrap; margin: 12px 0 8px; }
-section { background: var(--painel); border-radius: 8px; padding: 20px 24px; margin: 20px 0; }
-.linha { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
-.duas { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; margin-top: 12px; }
-@media (max-width: 860px) { .duas { grid-template-columns: 1fr; } }
-input, select, button { font: inherit; background: #0e1217; color: var(--texto); border: 1px solid #3a424d; border-radius: 4px; padding: 4px 8px; }
-input[type=number] { width: 84px; }
-button { cursor: pointer; }
-button:hover, button:focus-visible { border-color: var(--destaque); }
-:focus-visible { outline: 2px solid var(--destaque); outline-offset: 2px; }
-.exemplos button { margin: 0 6px 6px 0; font-size: 14px; }
-.formula { font-family: Consolas, "Courier New", monospace; font-size: 18px; color: var(--destaque); }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
-dt { color: var(--suave); }
-dd { margin: 0; font-family: Consolas, "Courier New", monospace; }
-table { border-collapse: collapse; font-family: Consolas, "Courier New", monospace; font-size: 14px; }
-th, td { padding: 3px 10px; border-bottom: 1px solid #2a313b; text-align: right; }
-th { color: var(--suave); font-weight: normal; }
-canvas { width: 100%; max-width: 520px; background: #0e1217; border-radius: 6px; }
-.erro { color: var(--erro); min-height: 1.5em; margin: 8px 0 0; }
-.ok { color: #7bd88f; }
+html { background: var(--nevoa); color: var(--grafite); font: 500 var(--t-2)/1.55 var(--fonte-ui); }
+body { margin: 0; }
+::selection { background: var(--laranja); color: var(--grafite); }
+
+header, main { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
+header { padding-top: 40px; padding-bottom: 8px; }
+.marca { font-family: var(--fonte-estencil); font-size: var(--t-3); color: var(--grafite); text-decoration: none; }
+.marca:hover { color: var(--cobalto); }
+h1 { margin: 12px 0 4px; font-weight: 700; font-size: var(--t-4); line-height: 1.15; letter-spacing: -0.01em; }
+header p { margin: 0; max-width: 62ch; color: var(--grafite); }
+header p a { color: var(--grafite); font-weight: 700; }
+nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 24px 0 0; }
+nav a {
+  padding: 6px 14px; color: var(--grafite); text-decoration: none; background: var(--concreto);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+nav a:hover { background: var(--concreto-claro); }
+
+/* Cada módulo é uma placa de concreto chanfrada, como no HUD do jogo. */
+section {
+  position: relative; margin: 32px 0; padding: 28px 32px 24px;
+  background: var(--concreto-claro);
+  clip-path: polygon(var(--chanfro) 0, 100% 0, 100% calc(100% - var(--chanfro)), calc(100% - var(--chanfro)) 100%, 0 100%, 0 var(--chanfro));
+  box-shadow: 0 5px 14px rgba(46, 52, 64, 0.22);
+}
+section::after { content: ''; position: absolute; left: 0; right: var(--chanfro); bottom: 0; height: 3px; background: var(--concreto); }
+h2 { margin: 0 0 16px; font-weight: 700; font-size: var(--t-3); line-height: 1.2; }
+
+.linha { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.duas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: start; margin-top: 16px; }
+@media (max-width: 880px) { .duas { grid-template-columns: 1fr; } }
+
+label { color: var(--grafite-claro); font-size: var(--t-1); }
+input, select, button { font: 500 var(--t-1) var(--fonte-ui); color: var(--grafite); }
+input, select {
+  background: var(--papel); border: 1.5px solid var(--concreto); padding: 6px 10px; border-radius: 0;
+  font-variant-numeric: tabular-nums;
+}
+input[type=number] { width: 92px; }
+input:hover, select:hover { border-color: var(--grafite-claro); }
+button {
+  cursor: pointer; border: 0; padding: 8px 18px; font-weight: 700; color: var(--papel); background: var(--cobalto);
+  clip-path: polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px);
+}
+button:hover { background: var(--cobalto-escuro); }
+.exemplos { margin: 12px 0 0; color: var(--grafite-claro); font-size: var(--t-1); }
+.exemplos button { margin: 0 6px 6px 0; padding: 4px 12px; font-weight: 500; color: var(--grafite); background: var(--concreto); }
+.exemplos button:hover { background: var(--nevoa); }
+:focus-visible { outline: 3px solid var(--laranja); outline-offset: 2px; }
+
+.formula { margin: 8px 0; font-weight: 700; font-size: var(--t-3); font-variant-numeric: tabular-nums; }
+dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 18px; margin: 0; }
+dt { color: var(--grafite-claro); font-size: var(--t-1); padding-top: 2px; }
+dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+table { border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--t-1); margin-top: 12px; }
+th, td { padding: 4px 14px 4px 0; text-align: right; border-bottom: 1px solid var(--concreto); }
+th { color: var(--grafite-claro); font-weight: 500; }
+canvas { width: 100%; max-width: 520px; background: var(--papel); }
+.erro { color: var(--laranja-queimado); min-height: 1.5em; margin: 10px 0 0; font-weight: 700; }
+a { color: var(--cobalto); text-underline-offset: 3px; }

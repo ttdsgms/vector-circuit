@@ -1,0 +1,17 @@
+{
+  // Testes e scripts rodam direto no Node (que remove os tipos sozinho): aqui só conferimos os tipos.
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2023"],
+    "strict": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["tests", "scripts", "src/engine"]
+}

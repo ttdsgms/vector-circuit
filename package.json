@@ -1,16 +1,26 @@
 {
   "name": "vector-circuit",
   "version": "1.0.0",
-  "description": "Jogo de corrida 2D com motor matemático próprio (vetores, matrizes, cálculo). Web primeiro; PS2 (AthenaEnv) depois.",
+  "description": "Jogo de corrida 3D (visão de cima) com motor matemático próprio (vetores, matrizes, cálculo). Web primeiro; PS2 (AthenaEnv) depois.",
   "type": "module",
   "private": true,
   "scripts": {
-    "start": "node scripts/serve.js",
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && node scripts/serve.ts",
     "test": "node --test",
-    "exemplos": "node scripts/exemplos.js"
+    "tipos": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.node.json",
+    "exemplos": "node scripts/exemplos.ts"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=23.6"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "@types/three": "0.187.0",
+    "typescript": "7.0.2"
+  }
 }

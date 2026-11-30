@@ -1,0 +1,46 @@
+/* Tokens do VECTOR CIRCUIT — fonte única de cor e tipografia.
+   A cena 3D e o HUD leem estas variáveis por getComputedStyle (src/web/estilo/tokens.js). */
+
+@font-face {
+  font-family: 'Saira';
+  src: url('../fontes/saira-latin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: block;
+}
+@font-face {
+  font-family: 'Saira Stencil One';
+  src: url('../fontes/saira-stencil-one-latin.woff2') format('woff2');
+  font-display: block;
+}
+
+:root {
+  /* Maquete */
+  --grafite: #2e3440;        /* asfalto, texto */
+  --grafite-claro: #4c5566;  /* texto secundário */
+  --salvia: #8db27a;         /* gramado */
+  --salvia-escura: #5f8a52;  /* copas, sombra do gramado */
+  --concreto: #c7ccd1;       /* muros, placas do HUD */
+  --concreto-claro: #e3e6e9; /* face iluminada das placas */
+  --cobalto: #2449d8;        /* carro do jogador, ação principal */
+  --laranja: #ff6a13;        /* o vetor velocidade e as zebras */
+  --nevoa: #afc3d6;          /* além da maquete */
+  --mesa: #7d8a99;           /* tampo da mesa sob a maquete */
+  --brita: #b3ae9f;          /* caixas de brita nas curvas */
+  --branco-zebra: #f4f5f2;
+  --papel: #ffffff;          /* campos e gráficos do laboratório */
+  --cobalto-escuro: #1b3bb5; /* hover da ação principal */
+  --laranja-queimado: #b33a00; /* texto de erro (laranja com contraste) */
+
+  /* Tipografia */
+  --fonte-ui: 'Saira', system-ui, sans-serif;
+  --fonte-estencil: 'Saira Stencil One', 'Saira', system-ui, sans-serif;
+  --t-1: 14px;
+  --t-2: 18px;
+  --t-3: 24px;
+  --t-4: 36px;
+  --t-5: 64px;
+
+  /* Forma: placas de concreto com canto chanfrado */
+  --chanfro: 10px;
+  --espaco: 8px;
+}
