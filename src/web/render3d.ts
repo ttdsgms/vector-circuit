@@ -45,6 +45,8 @@ export interface Cena3D {
   desenharOrbita: (estado: Carro, t: number, reduzido: boolean, graficos: Graficos) => void;
   // Espera texturas, céu e carro, envia as texturas para a GPU e compila os shaders sem travar a página.
   preparar: (graficos: Graficos) => Promise<void>;
+  // Para o medidor de desempenho: resolução do 3D em uso (já com a dinâmica) e o custo do último quadro.
+  estatisticas: () => { resolucao: number; triangulos: number; chamadas: number };
 }
 
 // Um renderizador (contexto WebGL), um pós-processamento e um céu por canvas, divididos entre as pistas.
@@ -57,6 +59,7 @@ function renderizadorDe(canvas: HTMLCanvasElement): Renderizador {
   if (existente) return existente;
   // Sem MSAA no quadro da tela: o antisserrilhado, quando ligado, é feito no alvo do pós-processamento.
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  renderer.info.autoReset = false; // zerado uma vez por quadro em renderizar(), não a cada passo
   definirAnisotropia(Math.min(8, renderer.capabilities.getMaxAnisotropy())); // 8×: igual a olho nu, metade das leituras do 16×
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -226,16 +229,42 @@ export function criarCena3D(canvas: HTMLCanvasElement, pista: Pista, coresRobos:
     baixas: { tamanho: 1024, raio: 1 }, medias: { tamanho: 2048, raio: 2 }, altas: { tamanho: 4096, raio: 3 },
   };
   let graficosAtuais = '';
+  let resolucaoAtual = 0;
   let largura = 1;
   let altura = 1;
+
+  // Resolução dinâmica (como nos consoles): a cada segundo compara o FPS com o alvo. Abaixo dele, o 3D
+  // perde 10% de resolução (até metade da escolhida); bem acima (+30%, folga para não oscilar), recupera.
+  let escala = 1;
+  let quadrosNaJanela = 0;
+  let inicioJanela = performance.now();
+  function ajustarEscala(g: Graficos) {
+    if (!g.fpsAlvo) { escala = 1; return; }
+    quadrosNaJanela++;
+    const agora = performance.now();
+    const passou = agora - inicioJanela;
+    if (passou < 1000) return;
+    const fps = (quadrosNaJanela * 1000) / passou;
+    quadrosNaJanela = 0;
+    inicioJanela = agora;
+    if (passou > 3000) return; // aba escondida ou carregamento: não é falta de desempenho
+    if (fps < g.fpsAlvo * 0.95) escala = Math.max(0.5, escala - 0.1);
+    else if (fps > g.fpsAlvo * 1.3) escala = Math.min(1, escala + 0.1);
+  }
+
   function aplicarGraficos(g: Graficos) {
+    ajustarEscala(g);
+    // Resolução do 3D: fração da resolução real da tela (o canvas é esticado; o HUD 2D continua nítido).
+    const resolucao = g.resolucao * escala;
+    if (resolucao !== resolucaoAtual) {
+      resolucaoAtual = resolucao;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * resolucao);
+      renderer.setSize(largura, altura, false);
+      pos.redimensionar(largura, altura);
+    }
     const chave = JSON.stringify(g);
     if (chave === graficosAtuais) return;
     graficosAtuais = chave;
-    // Resolução do 3D: fração da resolução real da tela (o canvas é esticado; o HUD 2D continua nítido).
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2) * g.resolucao);
-    renderer.setSize(largura, altura, false);
-    pos.redimensionar(largura, altura);
     sol.castShadow = g.sombras !== 'desligadas'; // muda o número de luzes com sombra: o Three.js recompila os materiais
     if (g.sombras !== 'desligadas') {
       const { tamanho, raio } = SOMBRAS[g.sombras];
@@ -259,7 +288,7 @@ export function criarCena3D(canvas: HTMLCanvasElement, pista: Pista, coresRobos:
     altura = H;
     renderer.setSize(W, H, false);
     pos.redimensionar(W, H);
-    graficosAtuais = ''; // reaplica a resolução no próximo quadro
+    resolucaoAtual = 0; // reaplica a resolução no próximo quadro
     camera.aspect = W / H;
     camera.updateProjectionMatrix();
   }
@@ -302,6 +331,7 @@ export function criarCena3D(canvas: HTMLCanvasElement, pista: Pista, coresRobos:
 
   // Sem nenhum efeito, desenha direto na tela (o caminho mais barato); senão passa pelo pós-processamento.
   function renderizar(g: Graficos, modo: 'corrida' | 'menu') {
+    renderer.info.reset(); // soma a cena, as sombras e todos os passos do pós-processamento do quadro
     aplicarGraficos(g);
     if (g.oclusao || g.brilho || g.antisserrilhado) pos.desenhar(modo, g, cena, camera);
     else renderer.render(cena, camera);
@@ -414,5 +444,6 @@ export function criarCena3D(canvas: HTMLCanvasElement, pista: Pista, coresRobos:
     await renderer.compileAsync(cena, camera);
   }
 
-  return { redimensionar, desenhar, desenharOrbita, preparar };
+  const estatisticas = () => ({ resolucao: resolucaoAtual, triangulos: renderer.info.render.triangles, chamadas: renderer.info.render.calls });
+  return { redimensionar, desenhar, desenharOrbita, preparar, estatisticas };
 }

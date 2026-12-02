@@ -3,7 +3,7 @@ const css = getComputedStyle(document.documentElement);
 const ler = (nome: string): string => css.getPropertyValue(`--${nome}`).trim();
 
 export const COR = Object.fromEntries(
-  ['grafite', 'grafite-claro', 'salvia', 'salvia-escura', 'concreto', 'concreto-claro', 'cobalto', 'laranja', 'nevoa', 'mesa', 'brita', 'branco-zebra']
+  ['grafite', 'grafite-claro', 'salvia', 'salvia-escura', 'concreto', 'concreto-claro', 'cobalto', 'laranja', 'nevoa', 'mesa', 'brita', 'branco-zebra', 'papel', 'laranja-queimado']
     .map((n) => [n.replace(/-(\w)/g, (_, c) => c.toUpperCase()), ler(n)]),
 );
 

@@ -8,7 +8,7 @@ import type { Vec2 } from '../engine/math/vec2.ts';
 import { classificacao } from '../engine/game/race.ts';
 import type { Corrida, Resumo, AmostraTelemetria, Classificado } from '../engine/game/race.ts';
 import type { PontaNaTela } from './render3d.ts';
-import type { PistaDoMenu, Rankings } from './tipos.ts';
+import type { Medicao, PistaDoMenu, Rankings } from './tipos.ts';
 
 type Ctx = CanvasRenderingContext2D;
 interface OpcoesTexto {
@@ -19,11 +19,11 @@ interface OpcoesTexto {
 }
 
 const [T1, T2, T3, T4, T5] = TAMANHO;
-const MARGEM = 24;
-const num = (v: number, casas = 1): string => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+export const MARGEM = 24;
+export const num = (v: number, casas = 1): string => v.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
 
 // Placa de concreto: cantos superior esquerdo e inferior direito chanfrados, sombra macia deslocada.
-function placa(ctx: Ctx, x: number, y: number, w: number, h: number, { borda = null, cor = COR.concretoClaro }: { borda?: string | null; cor?: string } = {}): void {
+export function placa(ctx: Ctx, x: number, y: number, w: number, h: number, { borda = null, cor = COR.concretoClaro }: { borda?: string | null; cor?: string } = {}): void {
   const c = Math.min(CHANFRO, h / 3);
   const contorno = () => {
     ctx.beginPath();
@@ -54,7 +54,7 @@ function placa(ctx: Ctx, x: number, y: number, w: number, h: number, { borda = n
   }
 }
 
-function texto(ctx: Ctx, s: string, x: number, y: number, tamanho: number, { estencil = false, peso = 500, cor = COR.grafite, alinhar = 'left' }: OpcoesTexto = {}): void {
+export function texto(ctx: Ctx, s: string, x: number, y: number, tamanho: number, { estencil = false, peso = 500, cor = COR.grafite, alinhar = 'left' }: OpcoesTexto = {}): void {
   ctx.font = estencil ? `${tamanho}px ${FONTE.estencil}` : `${peso} ${tamanho}px ${FONTE.ui}`;
   ctx.fillStyle = cor;
   ctx.textAlign = alinhar;
@@ -63,7 +63,7 @@ function texto(ctx: Ctx, s: string, x: number, y: number, tamanho: number, { est
 }
 
 // Algarismos tabulares: cada dígito ocupa a largura do "0", para o cronômetro não tremer.
-function textoTabular(ctx: Ctx, s: string, x: number, y: number, tamanho: number, opcoes: OpcoesTexto = {}): number {
+export function textoTabular(ctx: Ctx, s: string, x: number, y: number, tamanho: number, opcoes: OpcoesTexto = {}): number {
   ctx.font = opcoes.estencil ? `${tamanho}px ${FONTE.estencil}` : `${opcoes.peso ?? 500} ${tamanho}px ${FONTE.ui}`;
   const celula = ctx.measureText('0').width;
   const largura = [...s].reduce((soma, ch) => soma + (/\d/.test(ch) ? celula : ctx.measureText(ch).width), 0);
@@ -89,7 +89,8 @@ function triangulo(ctx: Ctx, x: number, y: number, tam: number, cor: string): vo
 // ---------- Corrida ----------
 
 // Planta da pista: traçado, carro, seta do norte (quando a pista tem norte real) e barra de 200 m.
-export function desenharPlanta(ctx: Ctx, W: number, pista: Pista, carro: Carro, norte?: Vec2, outros: { posicao: Vec2; cor: string }[] = []): void {
+// Devolve a base da planta (onde o painel da matriz começa).
+export function desenharPlanta(ctx: Ctx, W: number, pista: Pista, carro: Carro, norte?: Vec2, outros: { posicao: Vec2; cor: string }[] = []): number {
   const tam = Math.min(220, Math.max(160, W * 0.17));
   const x0 = W - MARGEM - tam;
   const y0 = MARGEM;
@@ -147,9 +148,32 @@ export function desenharPlanta(ctx: Ctx, W: number, pista: Pista, carro: Carro, 
     ctx.fill();
     texto(ctx, 'N', nx + ux * 20, ny + uy * 20 + 5, T1, { peso: 700, alinhar: 'center' });
   }
+  return y0 + tam;
 }
 
 // seta: a velocidade fica escrita na ponta da seta laranja; sem ela, num velocímetro no canto inferior direito.
+// Medidor de desempenho, no canto inferior esquerdo: uma linha por número, algarismos tabulares.
+export function desenharMedidor(ctx: Ctx, H: number, m: Medicao): void {
+  const linhas: [string, string][] = [
+    ['FPS', num(m.fps, 0)],
+    ['Quadro', `${num(m.ms)} ms (pior ${num(m.piorMs)})`],
+    ['CPU (JS)', `${num(m.cpuMs)} ms`],
+    ['Resolução 3D', `${Math.round(m.resolucao * 100)}%`],
+    ['Triângulos', m.triangulos.toLocaleString('pt-BR')],
+    ['Chamadas de desenho', String(m.chamadas)],
+  ];
+  const w = 300;
+  const h = 18 + linhas.length * 22;
+  const x = MARGEM;
+  const y = H - MARGEM - h;
+  placa(ctx, x, y, w, h);
+  linhas.forEach(([rotulo, valor], i) => {
+    const by = y + 30 + i * 22;
+    texto(ctx, rotulo, x + 14, by, T1);
+    textoTabular(ctx, valor, x + w - 14, by, T1, { peso: 700, alinhar: 'right' });
+  });
+}
+
 export function desenharHUD(ctx: Ctx, W: number, H: number, corrida: Corrida, ponta: PontaNaTela, seta = true): void {
   // Tempo, voltas e, contra os robôs, a posição: canto superior esquerdo.
   const w = 250;
@@ -285,6 +309,7 @@ const LINHAS_CONTROLES = [
   '↓ ou S|frear e dar ré',
   '← → ou A D|virar',
   'Esc ou P|pausar',
+  'M|mostrar a matriz do carro',
   '',
   '#Nos menus',
   '↑ ↓|escolher',

@@ -9,14 +9,18 @@ import type { Piloto } from '../engine/game/piloto.ts';
 import type { Controles } from '../engine/physics/car.ts';
 import { adicionarTempo } from '../engine/game/ranking.ts';
 import { criarFuncao } from '../engine/calculus/functions.ts';
-import { desenharPlanta, desenharHUD, desenharMenu, desenharPausa, desenharResultado, desenharCarregamento } from './render.ts';
+import { desenharPlanta, desenharHUD, desenharMedidor, desenharMenu, desenharPausa, desenharResultado, desenharCarregamento } from './render.ts';
 import type { ItemMenu, Painel, Retangulo } from './render.ts';
 import { formatarTempo } from '../engine/game/ranking.ts';
 import { fontesProntas } from './estilo/tokens.ts';
 import { criarCena3D } from './render3d.ts';
 import type { Cena3D, OpcoesQuadro } from './render3d.ts';
 import { PREDEFINICOES } from './tipos.ts';
-import type { Config, Dificuldade, Graficos, ModoCamera, NivelSombra, PistaDoMenu, Predefinicao, Rankings } from './tipos.ts';
+import { desenharMontagem, desenharMatrizCarro, TOTAL_ETAPAS } from './matrizes.ts';
+import { montarPista } from '../engine/math/alinhamento.ts';
+import type { Montagem } from '../engine/math/alinhamento.ts';
+import type { Vec2 } from '../engine/math/vec2.ts';
+import type { Config, Dificuldade, Graficos, Medicao, ModoCamera, NivelSombra, PistaDoMenu, Predefinicao, Rankings } from './tipos.ts';
 
 const DT = 1 / 60; // passo fixo da física (igual na Web e no PS2)
 const VOLTAS = 3;
@@ -66,7 +70,9 @@ function lerControles(): Controles {
 }
 
 // ---------- Estado da aplicação ----------
-let tela: 'menu' | 'jogo' | 'resultado' = 'menu';
+let tela: 'menu' | 'jogo' | 'resultado' | 'montagem' = 'menu';
+// Tela "Montar Interlagos": etapa aberta e quando a animação dela começou (ms).
+const montagem = { etapa: 0, inicio: 0, pista: -1, conta: null as Montagem | null };
 let pistas: PistaDoMenu[] = [];
 let selecionada = 0;
 let mensagem = '';
@@ -106,7 +112,7 @@ function lerSalvo<T>(chave: string, padrao: T): T {
 
 // Configurações do jogador, salvas no navegador. camera: 'fixa' (não gira), 'gira' (alta, atrás do carro)
 // ou 'perseguicao' (baixa, logo atrás do carro).
-const salvo = lerSalvo<{ camera?: ModoCamera; graficos?: Partial<Graficos> | string; dificuldade?: Dificuldade; seta?: boolean }>('vector-circuit:config', {});
+const salvo = lerSalvo<{ camera?: ModoCamera; graficos?: Partial<Graficos> | string; dificuldade?: Dificuldade; seta?: boolean; medidor?: boolean; matriz?: boolean }>('vector-circuit:config', {});
 // Versões antigas salvavam só 'alta' ou 'leve': vira a predefinição correspondente.
 const graficosSalvos = typeof salvo.graficos === 'string' ? PREDEFINICOES[salvo.graficos === 'leve' ? 'baixa' : 'alta'] : salvo.graficos;
 let config: Config = {
@@ -114,6 +120,8 @@ let config: Config = {
   graficos: { ...PREDEFINICOES.alta, ...graficosSalvos },
   dificuldade: ORDEM_DIFICULDADES.includes(salvo.dificuldade as Dificuldade) ? salvo.dificuldade! : 'medio',
   seta: salvo.seta ?? true,
+  medidor: salvo.medidor ?? false,
+  matriz: salvo.matriz ?? false,
 };
 function salvarConfig(nova: Config): void {
   config = nova;
@@ -314,6 +322,16 @@ function opcoesDoJogo(): Opcao[] {
       detalhe: config.seta ? 'O vetor velocidade na pista, com a velocidade na ponta.' : 'Sem a seta: a velocidade fica num velocímetro no canto.',
       ajustar: () => salvarConfig({ ...config, seta: !config.seta }),
     },
+    {
+      rotulo: 'Matriz do carro', valor: simNao(config.matriz),
+      detalhe: 'R(θ) ao lado da planta: as colunas da matriz são a frente e a esquerda do carro. Tecla M na corrida.',
+      ajustar: () => salvarConfig({ ...config, matriz: !config.matriz }),
+    },
+    {
+      rotulo: 'Medidor de desempenho', valor: simNao(config.medidor),
+      detalhe: 'FPS, tempo de quadro, resolução do 3D, triângulos e chamadas de desenho na corrida.',
+      ajustar: () => salvarConfig({ ...config, medidor: !config.medidor }),
+    },
   ];
 }
 function opcoesGraficas(): Opcao[] {
@@ -326,6 +344,11 @@ function opcoesGraficas(): Opcao[] {
     {
       rotulo: 'Resolução do 3D', valor: `${Math.round(config.graficos.resolucao * 100)}%`, detalhe: 'Menos pixels por quadro: o maior ganho de desempenho.',
       ajustar: (p) => mudarGraficos({ resolucao: ciclo(RESOLUCOES, config.graficos.resolucao, p) }),
+    },
+    {
+      rotulo: 'Resolução dinâmica', valor: config.graficos.fpsAlvo ? `manter ${config.graficos.fpsAlvo} FPS` : 'desligada',
+      detalhe: 'Abaixo do alvo, o 3D perde resolução (até metade) até o FPS voltar.',
+      ajustar: (p) => mudarGraficos({ fpsAlvo: ciclo([0, 30, 60], config.graficos.fpsAlvo, p) }),
     },
     {
       rotulo: 'Sombras', valor: NOME_SOMBRA[config.graficos.sombras], detalhe: 'Mais altas: bordas mais nítidas, com mais custo.',
@@ -370,6 +393,7 @@ function opcoesAtuais(): Opcao[] {
       return [
         { rotulo: 'Corrida contra robôs', escolher: () => { modo = 'robos'; irPara('pistas', selecionada); } },
         { rotulo: 'Contra o relógio', escolher: () => { modo = 'relogio'; irPara('pistas', selecionada); } },
+        ...(pistas.some((p) => p.dados.gps) ? [{ rotulo: 'Montar Interlagos com matrizes', escolher: abrirMontagem }] : []),
         { rotulo: 'Configurações', escolher: () => irPara('configuracoes') },
         { rotulo: 'Controles', escolher: () => irPara('controles') },
         { rotulo: 'Laboratório de cálculo', escolher: () => { window.location.href = 'lab.html'; } },
@@ -394,7 +418,7 @@ function opcoesAtuais(): Opcao[] {
         voltar,
       ];
     case 'configuracoes':
-      return opcoesDeConfig(() => irPara('inicio', 2));
+      return opcoesDeConfig(() => irPara('inicio', indiceNoInicio('Configurações')));
     default: // controles e créditos: só o "Voltar"
       return [voltar];
   }
@@ -411,7 +435,7 @@ function voltarUmaTela(): void {
     sairDaSecao();
   } else if (tela === 'menu' && painel !== 'inicio') {
     const de = painel;
-    irPara('inicio', { inicio: 0, pistas: modo === 'robos' ? 0 : 1, configuracoes: 2, controles: 3, creditos: 5 }[de]);
+    irPara('inicio', de === 'pistas' ? (modo === 'robos' ? 0 : 1) : indiceNoInicio({ inicio: '', pistas: '', configuracoes: 'Configurações', controles: 'Controles', creditos: 'Créditos' }[de]));
   } else if (tela === 'jogo' && corrida?.estado === ESTADOS.PAUSA) {
     if (pausaEmConfig) { pausaEmConfig = false; foco = 2; } else alternarPausa(corrida);
   } else if (tela === 'resultado') {
@@ -419,11 +443,50 @@ function voltarUmaTela(): void {
   }
 }
 
+// Posição de um item na tela inicial (a lista muda se a tela das matrizes existir).
+function indiceNoInicio(rotulo: string): number {
+  const ant = painel;
+  painel = 'inicio';
+  const i = opcoesAtuais().findIndex((o) => o.rotulo === rotulo);
+  painel = ant;
+  return Math.max(0, i);
+}
+
+// ---------- Montar Interlagos (matrizes) ----------
+function abrirMontagem(): void {
+  const i = pistas.findIndex((p) => p.dados.gps);
+  if (i < 0) return;
+  if (montagem.pista !== i) montagem.conta = montarPista(pistas[i].dados.gps as Vec2[]);
+  montagem.pista = i;
+  irEtapa(0);
+  tela = 'montagem';
+}
+function irEtapa(e: number): void {
+  montagem.etapa = Math.max(0, Math.min(TOTAL_ETAPAS - 1, e));
+  montagem.inicio = performance.now();
+}
+function teclaNaMontagem(t: string): void {
+  const ultima = montagem.etapa === TOTAL_ETAPAS - 1;
+  if (t === 'escape') { tela = 'menu'; irPara('inicio', indiceNoInicio('Montar Interlagos com matrizes')); }
+  else if (t === 'arrowleft' || t === 'a' || t === 'arrowup' || t === 'backspace') irEtapa(montagem.etapa - 1);
+  else if (t === ' ') irEtapa(montagem.etapa);
+  else if (t === 'enter' && ultima) { selecionada = montagem.pista; modo = 'relogio'; iniciarCorrida(); }
+  else if (t === 'enter' || t === 'arrowright' || t === 'd' || t === 'arrowdown') irEtapa(montagem.etapa + 1);
+}
+// 0 → 1 em 1,6 s, com aceleração e frenagem suaves; sem animação se o sistema pede menos movimento.
+const tempoDaEtapa = (agora: number): number => {
+  if (movimentoReduzido.matches) return 1;
+  const x = Math.min(1, (agora - montagem.inicio) / 1600);
+  return x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2;
+};
+
 function aoPressionar(tecla: string): void {
   const t = tecla.toLowerCase();
+  if (tela === 'montagem') { teclaNaMontagem(t); return; }
   // Na corrida (sem pausa), Esc e P só pausam; as setas são do carro.
   if (tela === 'jogo' && corrida && corrida.estado !== ESTADOS.PAUSA) {
     if (t === 'escape' || t === 'p') { alternarPausa(corrida); pausaEmConfig = false; foco = 0; }
+    if (t === 'm') salvarConfig({ ...config, matriz: !config.matriz });
     return;
   }
   if (t === 'p' && tela === 'jogo' && corrida && !pausaEmConfig) { alternarPausa(corrida); return; }
@@ -445,6 +508,7 @@ window.addEventListener('mousemove', (e) => {
   if (i >= 0 && i !== foco) focar(i);
 });
 window.addEventListener('click', (e) => {
+  if (tela === 'montagem') { teclaNaMontagem(e.clientX < W / 3 ? 'arrowleft' : 'arrowright'); return; }
   const i = dentro(e.clientX, e.clientY);
   if (i < 0) return;
   focar(i);
@@ -468,7 +532,27 @@ const opcoesDoQuadro = (c: Corrida): OpcoesQuadro => ({
 // ---------- Laço principal ----------
 let anterior = performance.now();
 let acumulador = 0;
+// Medidor: junta os quadros e mostra as médias a cada meio segundo (número parado dá para ler).
+let medicao: Medicao | null = null;
+const janela = { inicio: 0, quadros: 0, pior: 0, cpu: 0 };
+function medir(agora: number, dt: number, cpu: number): void {
+  if (!cena3d) return;
+  if (!janela.inicio) janela.inicio = agora;
+  janela.quadros++;
+  janela.pior = Math.max(janela.pior, dt);
+  janela.cpu += cpu;
+  const passou = agora - janela.inicio;
+  if (passou < 500) return;
+  medicao = {
+    fps: (janela.quadros * 1000) / passou, ms: passou / janela.quadros, piorMs: janela.pior,
+    cpuMs: janela.cpu / janela.quadros, ...cena3d.estatisticas(),
+  };
+  Object.assign(janela, { inicio: agora, quadros: 0, pior: 0, cpu: 0 });
+}
+
 function quadro(agora: number): void {
+  const dtQuadro = agora - anterior;
+  const inicioCpu = performance.now();
   // Intervalo acima de 1 s é aba escondida ou travamento externo, não um quadro: fica fora da medida.
   if (benchmark && tela === 'jogo' && corrida?.estado === ESTADOS.CORRIDA && agora - anterior < 1000) benchmark.tempos.push(agora - anterior);
   acumulador += Math.min(0.25, (agora - anterior) / 1000);
@@ -485,11 +569,20 @@ function quadro(agora: number): void {
     // Suaviza o zoom em direção ao valor dado pela função logarítmica.
     escala += (zoom.avaliar(1 + Math.abs(corrida.carro.velocidade)) - escala) * 0.05;
     const ponta = cena3d.desenhar(corrida.carro, ALTURA_CAMERA / escala, opcoesDoQuadro(corrida));
-    desenharPlanta(ctx, W, corrida.pista, corrida.carro, pistas[selecionada].norte, corrida.robos.map((r, i) => ({ posicao: r.carro.posicao, cor: ROBOS[i].cor })));
+    const basePlanta = desenharPlanta(ctx, W, corrida.pista, corrida.carro, pistas[selecionada].norte, corrida.robos.map((r, i) => ({ posicao: r.carro.posicao, cor: ROBOS[i].cor })));
+    if (config.matriz) desenharMatrizCarro(ctx, W, basePlanta + 16, corrida.carro);
     desenharHUD(ctx, W, H, corrida, ponta, config.seta);
+    if (config.medidor) {
+      medir(agora, dtQuadro, performance.now() - inicioCpu);
+      if (medicao) desenharMedidor(ctx, H, medicao);
+    }
     areas = corrida.estado === ESTADOS.PAUSA ? desenharPausa(ctx, W, H, pausaEmConfig ? tituloConfig() : 'Pausa', opcoesAtuais(), foco) : [];
   } else {
     acumulador = 0;
+  }
+  if (tela === 'montagem' && montagem.conta && !carregando) {
+    desenharMontagem(ctx, W, H, montagem.conta, pistas[montagem.pista].pista.pontos, montagem.etapa, tempoDaEtapa(agora));
+    areas = [];
   }
   if (carregando) {
     desenharCarregamento(ctx, W, H, carga.etapa, carga.fracao, carga.detalhe, agora / 1000);
@@ -532,6 +625,10 @@ if (parametros.has('correr')) iniciarCorrida();
 if (parametros.has('benchmark')) iniciarBenchmark();
 if (parametros.has('acelerar')) teclas.add('ArrowUp');
 pilotoAutomatico = parametros.has('piloto');
+if (parametros.has('medidor')) config = { ...config, medidor: true }; // só nesta visita
+if (parametros.has('matriz')) config = { ...config, matriz: true }; // só nesta visita
+// ?montagem abre a tela das matrizes; ?montagem=5 já na etapa 5 (capturas).
+if (parametros.has('montagem')) { abrirMontagem(); irEtapa(Number(parametros.get('montagem') || 1) - 1); }
 // ?simular=8 adianta a corrida em 8 s de simulação (mesmo passo fixo), para capturas da corrida em movimento.
 if (corrida && parametros.has('simular')) {
   for (let i = 0; i < Number(parametros.get('simular')) * 60 + 180; i++) atualizarCorrida(corrida, lerControles(), DT);

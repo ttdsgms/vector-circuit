@@ -11,6 +11,7 @@ export interface DadosPista {
   largura?: number;
   norte?: Vec2;
   pontos: unknown[];
+  gps?: Vec2[]; // [latitude, longitude] de cada ponto, quando a pista vem de dados reais (tela das matrizes)
 }
 
 export interface Checkpoint {

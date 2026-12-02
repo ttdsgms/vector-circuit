@@ -202,3 +202,15 @@ test('robô não fica preso atrás de um carro parado atravessado na pista', () 
   for (let i = 0; i < 60 * 15; i++) atualizarCorrida(c, parado, 1 / 60);
   assert.ok(maisProximo(pista, c.robos[0].carro.posicao).s > s0 + 30, 'o robô seguiu em frente');
 });
+
+test('montagem de Interlagos: GPS × D, centraliza, R(−θ) da PCA dá a pista do jogo', async () => {
+  const { montarPista, perimetro, areaComSinal } = await import('../src/engine/math/alinhamento.ts');
+  const dados = JSON.parse(readFileSync(new URL('../src/web/tracks/interlagos.json', import.meta.url), 'utf-8'));
+  const m = montarPista(dados.gps);
+  m.alinhados.forEach((p, i) => { perto(p[0], dados.pontos[i][0], 0.006); perto(p[1], dados.pontos[i][1], 0.006); });
+  perto((m.theta * 180) / Math.PI, 88.8078, 1e-3); // ângulo do eixo principal no repositório de Álgebra Linear
+  perto(determinant(m.R), 1);
+  perto(perimetro(m.alinhados), perimetro(m.centrados), 1e-6); // girar não muda o comprimento
+  perto(areaComSinal(m.alinhados), areaComSinal(m.centrados), 1e-3); // nem a área
+  assert.ok(m.eixos[0].lambda > m.eixos[1].lambda);
+});
